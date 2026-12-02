@@ -143,7 +143,7 @@ final class ScanCompletionTest extends TestCase {
 				'vulnerabilities' => array(),
 			),
 		);
-		$GLOBALS['vipgoci_test_http_responses'] = array( 'GET /api/v3/plugins/a' => 'transport failure' === $scenario ? null : ( 'malformed response' === $scenario ? array() : $report ) );
+		$GLOBALS['vipgoci_test_http_responses'] = array( 'GET /api/v4/plugins/a' => 'transport failure' === $scenario ? null : ( 'malformed response' === $scenario ? array() : $report ) );
 		$addon                                  = array(
 			'slug'             => 'missing slug' === $scenario ? '' : 'a',
 			'version_detected' => '1.0',

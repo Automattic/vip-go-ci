@@ -50,8 +50,8 @@ final class WpscanApiDoScanViaApiTest extends MockedApiTestCase {
 				'last_updated'    => '2026-01-01T00:00:00Z',
 				'vulnerabilities' => array(
 					array(
-						'id'       => 'fixture-vulnerability',
-						'fixed_in' => '2.0',
+						'id'                => 'fixture-vulnerability',
+						'affected_versions' => array( array( 'fixed_in' => '2.0' ) ),
 					),
 				),
 			),
@@ -60,7 +60,7 @@ final class WpscanApiDoScanViaApiTest extends MockedApiTestCase {
 			VIPGOCI_ADDON_PLUGIN => 'plugins',
 			VIPGOCI_ADDON_THEME  => 'themes',
 		) as $type => $path ) {
-			HttpApiMock::expect( 'GET', VIPGOCI_WPSCAN_API_BASE_URL . '/' . $path . '/' . $slug, array( 'wpscan_token' => 'test-token' ), json_encode( $report ) );
+			HttpApiMock::expect( 'GET', "https://wpscan.com/api/v4/{$path}/{$slug}", array( 'wpscan_token' => 'test-token' ), json_encode( $report ) );
 			$this->assertSame( $report, vipgoci_wpscan_do_scan_via_api( $slug, $type, 'test-token' ) );
 		}
 	}
@@ -71,7 +71,15 @@ final class WpscanApiDoScanViaApiTest extends MockedApiTestCase {
 	 * @return void
 	 */
 	public function testUnusableResponses(): void {
-		foreach ( array( null, 'not json', '{}', '{"example-addon":{"friendly_name":"Example addon"}}' ) as $response ) {
+		$responses = array(
+			null,
+			'not json',
+			'{}',
+			'{"example-addon":{"friendly_name":"Example addon"}}',
+			'{"example-addon":{"friendly_name":"Example addon","latest_version":"2.0","last_updated":"2026-01-01T00:00:00Z","vulnerabilities":"invalid"}}',
+		);
+
+		foreach ( $responses as $response ) {
 			HttpApiMock::expect( 'GET', VIPGOCI_WPSCAN_API_BASE_URL . '/plugins/example-addon', array( 'wpscan_token' => 'test-token' ), $response );
 			$this->assertNull( vipgoci_wpscan_do_scan_via_api( 'example-addon', VIPGOCI_ADDON_PLUGIN, 'test-token' ) );
 		}

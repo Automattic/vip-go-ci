@@ -2294,7 +2294,7 @@
       }
     ]
   },
-  "GET https://wpscan.com/api/v3/plugins/classic-editor": {
+  "GET https://wpscan.com/api/v4/plugins/classic-editor": {
     "classic-editor": {
       "friendly_name": "Classic Editor",
       "latest_version": "9.0.0",
@@ -2303,7 +2303,7 @@
       "vulnerabilities": []
     }
   },
-  "GET https://wpscan.com/api/v3/plugins/hello-dolly": {
+  "GET https://wpscan.com/api/v4/plugins/hello-dolly": {
     "hello-dolly": {
       "friendly_name": "Hello Dolly",
       "latest_version": "9.0.0",
@@ -2312,7 +2312,7 @@
       "vulnerabilities": []
     }
   },
-  "GET https://wpscan.com/api/v3/themes/twentytwenty": {
+  "GET https://wpscan.com/api/v4/themes/twentytwenty": {
     "twentytwenty": {
       "friendly_name": "Twenty Twenty",
       "latest_version": "9.0.0",
@@ -2321,7 +2321,7 @@
       "vulnerabilities": []
     }
   },
-  "GET https://wpscan.com/api/v3/themes/twentytwentyone": {
+  "GET https://wpscan.com/api/v4/themes/twentytwentyone": {
     "twentytwentyone": {
       "friendly_name": "Twenty Twenty-One",
       "latest_version": "9.0.0",
@@ -2330,7 +2330,7 @@
       "vulnerabilities": []
     }
   },
-  "GET https://wpscan.com/api/v3/themes/my-invalid-theme": {
+  "GET https://wpscan.com/api/v4/themes/my-invalid-theme": {
     "error": "Unauthorized"
   },
   "GET https://transport.fixture.invalid/rate-limit": {

@@ -69,7 +69,7 @@ final class HttpApiRateLimitUsageTest extends TestCase {
 		);
 
 		$result = vipgoci_http_api_rate_limit_usage(
-			'https://wpscan.com/api/v3',
+			'https://wpscan.com/api/v4/plugins/test',
 			array(
 				'x-ratelimit-limit'     => array( '50' ),
 				'x-ratelimit-remaining' => array( '45' ),

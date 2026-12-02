@@ -1375,7 +1375,7 @@ final class PhpcsScanGitGuardsTest extends TestCase {
 				'file_name'        => $this->repo . '/plugins/a/main.php',
 			),
 		);
-		$GLOBALS['vipgoci_test_http_responses']['GET /api/v3/plugins/a'] = array(
+		$GLOBALS['vipgoci_test_http_responses']['GET /api/v4/plugins/a'] = array(
 			'a' => array(
 				'friendly_name'   => 'A',
 				'latest_version'  => '1.0',
