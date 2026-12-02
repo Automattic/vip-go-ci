@@ -124,7 +124,7 @@ final class ReportCreateScanDetailsWpscanConfigurationTest extends TestCase {
 
 		$this->assertStringContainsString(
 			'<p>WPScan API URL: ' . PHP_EOL .
-			'<code>https://wpscan.com/api/v3</code></p>',
+			'<code>https://wpscan.com/api/v4</code></p>',
 			$actual_output
 		);
 

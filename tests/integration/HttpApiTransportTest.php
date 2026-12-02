@@ -79,7 +79,7 @@ final class HttpApiTransportTest extends TestCase {
 
 	/** WPScan uses its own token-header format rather than GitHub authentication. */
 	public function testWpscanHeaders(): void {
-		$url = 'https://wpscan.com/api/v3/plugins/fixture-addon';
+		$url = 'https://wpscan.com/api/v4/plugins/fixture-addon';
 		IntegrationApiMock::expect( 'GET', $url, array( 'Authorization: Token token=fixture-token' ), array( 'body' => '{}' ) );
 		$this->assertSame( '{}', vipgoci_http_api_fetch_url( $url, array( 'wpscan_token' => 'fixture-token' ) ) );
 	}

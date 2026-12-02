@@ -73,31 +73,31 @@ final class HttpFunctionsHttpApiRateLimitsCheckTest extends TestCase {
 				array(),
 			),
 			array(
-				'https://wpscan.com/api/v3/plugins/test',
+				'https://wpscan.com/api/v4/plugins/test',
 				array(),
 				'',
 				array(),
 			),
 			array(
-				'https://wpscan.com/api/v3/plugins/test',
+				'https://wpscan.com/api/v4/plugins/test',
 				array( 'x-ratelimit-remaining' => array( '100' ) ),
 				'',
 				array(),
 			),
 			array(
-				'https://wpscan.com/api/v3/plugins/test',
+				'https://wpscan.com/api/v4/plugins/test',
 				array( 'x-ratelimit-remaining' => array( '0' ) ),
 				'"Exceeded rate limit for HTTP API, unable to continue without making further requests."' . PHP_EOL,
 				array( 'http_api_request_limit_reached' => 1 ),
 			),
 			array(
-				'https://wpscan.com/api/v3/plugins/test',
+				'https://wpscan.com/api/v4/plugins/test',
 				array( 'x-ratelimit-remaining' => array( '-1' ) ),
 				'',
 				array(),
 			),
 			array(
-				'https://wpscan.com/api/v3/plugins/test',
+				'https://wpscan.com/api/v4/plugins/test',
 				array( 'x-ratelimit-remaining' => array( 'abc' ) ), // Invalid, not numeric.
 				'',
 				array(),

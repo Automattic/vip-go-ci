@@ -106,7 +106,7 @@ function vipgoci_wpscan_do_scan_via_api(
 		( ! isset( $wpscan_report[ $wpscan_slug ]['friendly_name'] ) ) ||
 		( ! isset( $wpscan_report[ $wpscan_slug ]['latest_version'] ) ) ||
 		( ! isset( $wpscan_report[ $wpscan_slug ]['last_updated'] ) ) ||
-		( ! isset( $wpscan_report[ $wpscan_slug ]['vulnerabilities'] ) )
+		( ! is_array( $wpscan_report[ $wpscan_slug ]['vulnerabilities'] ?? null ) )
 	) {
 		vipgoci_log(
 			'WPscan API returned unexpected data',
@@ -122,49 +122,59 @@ function vipgoci_wpscan_do_scan_via_api(
 }
 
 /**
- * Filter away any security problems fixed in earlier versions
- * of the theme/plugin as indicated in WPScan API results.
+ * Keep only vulnerabilities with an affected range covering the installed version.
  *
  * @param string $wpscan_slug    Plugin or theme slug.
  * @param string $version_number Version number of the plugin to use as baseline.
  * @param array  $wpscan_results WPScan API results array.
  *
- * @return null|array WPScan results on success, with only vulnerabilities affecting the current or later versions listed. On failure, null.
+ * @return null|array WPScan results with only vulnerabilities affecting the installed version, or null on failure.
  */
 function vipgoci_wpscan_filter_fixed_vulnerabilities(
 	string $wpscan_slug,
 	string $version_number,
 	array $wpscan_results
 ) :null|array {
-	if ( ! isset( $wpscan_results[ $wpscan_slug ]['vulnerabilities'] ) ) {
+	if ( ! is_array( $wpscan_results[ $wpscan_slug ]['vulnerabilities'] ?? null ) ) {
 		return null;
 	}
 
-	// Filter away vulnerabilities that affect versions older than $version_number.
-	$wpscan_results[ $wpscan_slug ] ['vulnerabilities'] = array_filter(
-		$wpscan_results[ $wpscan_slug ]['vulnerabilities'],
-		function( $vuln_item ) use ( $version_number ) {
-			if ( ! is_array( $vuln_item ) || ! array_key_exists( 'fixed_in', $vuln_item ) ) {
-				return false;
-			}
-
-			// A null fixed version means the vulnerability has no known fix.
-			if ( null === $vuln_item['fixed_in'] ) {
-				return true;
-			}
-
-			return version_compare(
-				$version_number,
-				$vuln_item['fixed_in'],
-				'<'
-			);
+	$affected_vulnerabilities = array();
+	foreach ( $wpscan_results[ $wpscan_slug ]['vulnerabilities'] as $vulnerability ) {
+		if ( ! is_array( $vulnerability ) || ! is_array( $vulnerability['affected_versions'] ?? null ) ) {
+			continue;
 		}
-	);
 
-	// Ensure keys are reset before returning new value.
-	$wpscan_results[ $wpscan_slug ]['vulnerabilities'] = array_values(
-		$wpscan_results[ $wpscan_slug ]['vulnerabilities']
-	);
+		foreach ( $vulnerability['affected_versions'] as $range ) {
+			if ( ! is_array( $range ) || ! array_key_exists( 'fixed_in', $range ) ) {
+				continue;
+			}
+
+			$introduced_in = $range['introduced_in'] ?? null;
+			$fixed_in      = $range['fixed_in'];
+
+			if ( null !== $introduced_in && ( ! is_string( $introduced_in ) || '' === $introduced_in ) ) {
+				continue;
+			}
+
+			if ( null !== $fixed_in && ( ! is_string( $fixed_in ) || '' === $fixed_in ) ) {
+				continue;
+			}
+
+			if ( null !== $introduced_in && version_compare( $version_number, $introduced_in, '<' ) ) {
+				continue;
+			}
+
+			if ( null !== $fixed_in && version_compare( $version_number, $fixed_in, '>=' ) ) {
+				continue;
+			}
+
+			$affected_vulnerabilities[] = $vulnerability;
+			break;
+		}
+	}
+
+	$wpscan_results[ $wpscan_slug ]['vulnerabilities'] = $affected_vulnerabilities;
 
 	return $wpscan_results;
 }
